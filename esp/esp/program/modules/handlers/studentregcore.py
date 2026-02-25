@@ -235,7 +235,7 @@ class StudentRegCore(ProgramModuleObj, CoreModule):
 
         from esp.program.modules.module_ext import DBReceipt
 
-        if self.have_paid(request.user):
+        if self.have_paid(request.user) and not request.user.hasFinancialAid(prog):
             raise ESPError("You have already paid for this program!  Please contact us directly (using the contact information in the footer of this page) to cancel your registration and to request a refund.", log=False)
 
         recs = Record.objects.filter(user=request.user,
@@ -313,6 +313,7 @@ class StudentRegCore(ProgramModuleObj, CoreModule):
         context['can_confirm'] = _checkDeadline_helper(None, '/Confirm', self, request, tl)[0]
         context['isConfirmed'] = self.program.isConfirmed(request.user)
         context['have_paid'] = self.have_paid(request.user)
+        context['finaid'] = request.user.hasFinancialAid(prog)
         context['extra_steps'] = "learn:extra_steps"
         context['printers'] = self.printer_names()
 
